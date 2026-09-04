@@ -1,0 +1,51 @@
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum PhysiqueGoalKind {
+  LOSE_WEIGHT
+  GAIN_WEIGHT
+  MAINTAIN_WEIGHT
+  IMPROVE_ENDURANCE
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model Physique {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  customerId String @unique @map("customer_id")
+
+  // Relation fields
+  customer Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  goal     PhysiqueGoal?
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("physiques")
+}
+
+model PhysiqueGoal {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  kind                     PhysiqueGoalKind @map("kind")
+  targetWeight             Float            @map("target_weight")
+  targetBodyFatPercentage  Float?           @map("target_body_fat_percentage")
+  targetWaistCircumference Float?           @map("target_waist_circumference")
+  physiqueId               String           @unique @map("physique_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relation fields
+  physique Physique @relation(fields: [physiqueId], references: [id], onDelete: Cascade)
+
+  // Attributes
+  @@map("physique_goals")
+}

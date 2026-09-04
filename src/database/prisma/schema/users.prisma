@@ -1,0 +1,149 @@
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  ADMIN
+  CUSTOMER
+  COACH
+  GYM
+  STORE
+}
+
+enum CustomerGender {
+  MALE
+  FEMALE
+}
+
+enum CustomerActivityLevel {
+  SEDENTARY
+  LIGHTLY_ACTIVE
+  MODERATELY_ACTIVE
+  VERY_ACTIVE
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  name     String   @map("name")
+  email    String   @unique @map("email")
+  username String   @unique @map("username") @db.VarChar(20)
+  role     UserRole @default(CUSTOMER) @map("role")
+  avatar   String?  @map("avatar")
+
+  // Relation fields
+  admin    Admin?
+  customer Customer?
+  coach    Coach?
+  gym      Gym?
+  store    Store?
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("users")
+}
+
+model Admin {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  userId String @unique @map("user_id")
+
+  // Relation fields
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("admins")
+}
+
+model Customer {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  height        Float                 @map("height")
+  weight        Float                 @map("weight")
+  bmi           Float                 @map("bmi")
+  birthdate     DateTime              @map("birthdate")
+  gender        CustomerGender        @map("gender")
+  activityLevel CustomerActivityLevel @map("activity_level")
+  latitude      Float?                @map("latitude")
+  longitude     Float?                @map("longitude")
+  userId        String                @unique @map("user_id")
+
+  // Relation fields
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nutrition Nutrition?
+  physique  Physique?
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("customers")
+}
+
+model Gym {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  userId String @unique @map("user_id")
+
+  // Relation fields
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("gyms")
+}
+
+model Coach {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  userId String @unique @map("user_id")
+
+  // Relation fields
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("coaches")
+}
+
+model Store {
+  // Primary key
+  id String @id @default(uuid()) @map("id")
+
+  // Own fields
+  userId String @unique @map("user_id")
+
+  // Relation fields
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Attributes
+  @@map("stores")
+}
