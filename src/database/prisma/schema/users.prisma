@@ -1,4 +1,6 @@
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// ============================================
+// ENUMS
+// ============================================
 
 enum UserRole {
   ADMIN
@@ -20,57 +22,49 @@ enum CustomerActivityLevel {
   VERY_ACTIVE
 }
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// ============================================
+// MODELS
+// ============================================
 
 model User {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id       String   @id @default(uuid()) @map("id")
   name     String   @map("name")
   email    String   @unique @map("email")
   username String   @unique @map("username") @db.VarChar(20)
   role     UserRole @default(CUSTOMER) @map("role")
   avatar   String?  @map("avatar")
 
-  // Relation fields
-  admin    Admin?
-  customer Customer?
-  coach    Coach?
-  gym      Gym?
-  store    Store?
+  // ==================== Relations  ====================
+  admin     Admin?
+  customer  Customer?
+  coach     Coach?
+  gym       Gym?
+  store     Store?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("users")
 }
 
 model Admin {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
   userId String @unique @map("user_id")
 
-  // Relation fields
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Timestamps
+  // ==================== Relations  ====================
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("admins")
 }
 
 model Customer {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id            String                @id @default(uuid()) @map("id")
   height        Float                 @map("height")
   weight        Float                 @map("weight")
   bmi           Float                 @map("bmi")
@@ -81,69 +75,55 @@ model Customer {
   longitude     Float?                @map("longitude")
   userId        String                @unique @map("user_id")
 
-  // Relation fields
+  // ==================== Relations  ====================
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   nutrition Nutrition?
   physique  Physique?
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("customers")
 }
 
 model Gym {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
   userId String @unique @map("user_id")
 
-  // Relation fields
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Timestamps
+  // ==================== Relations  ====================
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("gyms")
 }
 
 model Coach {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
   userId String @unique @map("user_id")
 
-  // Relation fields
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Timestamps
+  // ==================== Relations  ====================
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("coaches")
 }
 
 model Store {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
   userId String @unique @map("user_id")
 
-  // Relation fields
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Timestamps
+  // ==================== Relations  ====================
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("stores")
 }

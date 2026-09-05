@@ -1,4 +1,6 @@
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// ============================================
+// ENUMS
+// ============================================
 
 enum RestrictionKind {
   GLUTEN_FREE
@@ -28,34 +30,30 @@ enum SupplementUnit {
   IU
 }
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// ============================================
+// MODELS
+// ============================================
 
 model Nutrition {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id           String            @id @default(uuid()) @map("id")
   restrictions RestrictionKind[] @map("restrictions")
   customerId   String            @unique @map("customer_id")
 
-  // Relation fields
-  customer Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  goal     NutritionGoal?
-  diaries  NutritionDiary[]
+  // ==================== Relations  ====================
+  customer  Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  goal      NutritionGoal?
+  diaries   NutritionDiary[]
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutritions")
 }
 
 model NutritionGoal {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id                  String @id @default(uuid()) @map("id")
   targetCalories      Int    @map("target_calories")
   targetProtein       Int    @map("target_protein")
   targetCarbohydrates Int    @map("target_carbohydrates")
@@ -63,84 +61,69 @@ model NutritionGoal {
   targetWaterIntake   Int?   @map("target_water_intake")
   nutritionId         String @unique @map("nutrition_id")
 
-  // Relation fields
+  // ==================== Relations  ====================
   nutrition Nutrition @relation(fields: [nutritionId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutrition_goals")
 }
 
 model NutritionDiary {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id          String   @id @default(uuid()) @map("id")
   date        DateTime @map("date") @db.Date
   nutritionId String   @map("nutrition_id")
 
-  // Relation fields
+  // ==================== Relations  ====================
   nutrition   Nutrition                  @relation(fields: [nutritionId], references: [id], onDelete: Cascade)
   meals       NutritionDiaryMeal[]
   supplements NutritionDiarySupplement[]
+  waters      NutritionDiaryWater[]
+  createdAt   DateTime                   @default(now()) @map("created_at")
+  updatedAt   DateTime                   @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@unique([nutritionId, date])
   @@map("nutrition_diaries")
 }
 
 model NutritionDiaryMeal {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id      String @id @default(uuid()) @map("id")
   name    String @map("name")
   diaryId String @map("diary_id")
 
-  // Relation fields
-  diary  NutritionDiary           @relation(fields: [diaryId], references: [id], onDelete: Cascade)
-  dishes NutritionDiaryMealDish[]
+  // ==================== Relations  ====================
+  diary     NutritionDiary           @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  dishes    NutritionDiaryMealDish[]
+  createdAt DateTime                 @default(now()) @map("created_at")
+  updatedAt DateTime                 @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutrition_diary_meals")
 }
 
 model NutritionDiaryMealDish {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
   name   String @map("name")
   mealId String @map("meal_id")
 
-  // Relation fields
+  // ==================== Relations  ====================
   meal        NutritionDiaryMeal                 @relation(fields: [mealId], references: [id], onDelete: Cascade)
   ingredients NutritionDiaryMealDishIngredient[]
+  createdAt   DateTime                           @default(now()) @map("created_at")
+  updatedAt   DateTime                           @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutrition_diary_meal_dishes")
 }
 
 model NutritionDiaryMealDishIngredient {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id            String         @id @default(uuid()) @map("id")
   name          String         @map("name")
   calories      Int            @map("calories")
   protein       Int            @map("protein")
@@ -150,34 +133,48 @@ model NutritionDiaryMealDishIngredient {
   unit          IngredientUnit @map("unit")
   dishId        String         @map("dish_id")
 
-  // Relation fields
-  dish NutritionDiaryMealDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  // ==================== Relations  ====================
+  dish      NutritionDiaryMealDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  createdAt DateTime               @default(now()) @map("created_at")
+  updatedAt DateTime               @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutrition_diary_meal_dish_ingredients")
 }
 
 model NutritionDiarySupplement {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id       String         @id @default(uuid()) @map("id")
   name     String         @map("name")
   quantity Float          @map("quantity")
   unit     SupplementUnit @map("unit")
   diaryId  String         @map("diary_id")
 
-  // Relation fields
-  diary NutritionDiary @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  // ==================== Relations  ====================
+  diary     NutritionDiary @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("nutrition_diary_supplements")
+}
+
+enum WaterUnit {
+  MILLILITER
+  OUNCE
+}
+
+model NutritionDiaryWater {
+  // ==================== Properties ====================
+  id      String    @id @default(uuid()) @map("id")
+  amount  Float     @map("amount")
+  unit    WaterUnit @map("unit")
+  diaryId String    @map("diary_id")
+
+  // ==================== Relations  ====================
+  diary     NutritionDiary @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  // ==================== Attributes ====================
+  @@map("nutrition_diary_waters")
 }

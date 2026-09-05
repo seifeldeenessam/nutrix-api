@@ -33,15 +33,9 @@ export class CustomerRepository {
 				birthdate: z.iso.datetime(),
 				gender: z.enum(CustomerRepository.gender),
 				activityLevel: z.enum(CustomerRepository.activityLevel),
-				latitude: z.float32().nullable(),
-				longitude: z.float32().nullable(),
+				latitude: z.float32().nullish(),
+				longitude: z.float32().nullish(),
 				userId: z.uuid()
-			}),
-			nutrition: z.object({
-				targetCalories: z.float32(),
-				targetProtein: z.float32(),
-				targetFats: z.float32(),
-				targetCarbohydrates: z.float32()
 			}),
 			physique: z.object({
 				kind: z.enum(PhysiqueGoalRepository.kind),

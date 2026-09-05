@@ -1,5 +1,6 @@
 import { Client, Prisma, PrismaClient } from '@/database';
 import { CustomerCreatePayload, CustomerRepository } from '@/database/repositories/customer';
+import { calculateNutritionGoal } from '@/lib/nutrition-goal';
 import { validateSchema } from '@/lib/utils';
 import { UserService } from './users';
 
@@ -25,10 +26,19 @@ export class CustomerService {
 		const customer = await this.find({ userId: payload.customer.userId });
 		if (customer) throw new Error('User is already registered as a customer');
 
+		const goal = calculateNutritionGoal({
+			weight: payload.customer.weight,
+			height: payload.customer.height,
+			birthdate: new Date(payload.customer.birthdate),
+			gender: payload.customer.gender,
+			activityLevel: payload.customer.activityLevel,
+			goalKind: payload.physique.kind
+		});
+
 		return await (this.client as PrismaClient).$transaction(async (tx) => {
 			const customer = await tx.customer.create({ data: payload.customer });
 
-			await tx.nutrition.create({ data: { customer: { connect: { id: customer.id } }, goal: { create: payload.nutrition } } });
+			await tx.nutrition.create({ data: { customer: { connect: { id: customer.id } }, goal: { create: goal } } });
 			await tx.physique.create({ data: { customer: { connect: { id: customer.id } }, goal: { create: payload.physique } } });
 
 			return customer;

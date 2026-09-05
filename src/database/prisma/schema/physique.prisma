@@ -1,4 +1,6 @@
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// ============================================
+// ENUMS
+// ============================================
 
 enum PhysiqueGoalKind {
   LOSE_WEIGHT
@@ -7,45 +9,39 @@ enum PhysiqueGoalKind {
   IMPROVE_ENDURANCE
 }
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+// ============================================
+// MODELS
+// ============================================
 
 model Physique {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id         String @id @default(uuid()) @map("id")
   customerId String @unique @map("customer_id")
 
-  // Relation fields
-  customer Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  goal     PhysiqueGoal?
+  // ==================== Relations  ====================
+  customer  Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  goal      PhysiqueGoal?
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Attributes
+  // ==================== Attributes ====================
   @@map("physiques")
 }
 
 model PhysiqueGoal {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id                       String           @id @default(uuid()) @map("id")
   kind                     PhysiqueGoalKind @map("kind")
   targetWeight             Float            @map("target_weight")
   targetBodyFatPercentage  Float?           @map("target_body_fat_percentage")
   targetWaistCircumference Float?           @map("target_waist_circumference")
   physiqueId               String           @unique @map("physique_id")
+  createdAt                DateTime         @default(now()) @map("created_at")
+  updatedAt                DateTime         @updatedAt @map("updated_at")
 
-  // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Relation fields
+  // ==================== Relations  ====================
   physique Physique @relation(fields: [physiqueId], references: [id], onDelete: Cascade)
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("physique_goals")
 }

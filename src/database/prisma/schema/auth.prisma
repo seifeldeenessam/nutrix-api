@@ -1,17 +1,15 @@
-// ─── Models ───────────────────────────────────────────────────────────────────
+// ============================================
+// MODELS
+// ============================================
 
 model Verification {
-  // Primary key
-  id String @id @default(uuid()) @map("id")
-
-  // Own fields
+  // ==================== Properties ====================
+  id        String   @id @default(uuid()) @map("id")
   token     String   @map("token")
   expiresAt DateTime @map("expires_at")
-
-  // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Attributes
+  // ==================== Attributes ====================
   @@map("verifications")
 }
