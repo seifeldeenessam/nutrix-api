@@ -1,0 +1,105 @@
+// ============================================
+// ENUMS
+// ============================================
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  LEGS
+  GLUTES
+  CORE
+  FULL_BODY
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  MACHINE
+  CABLE
+  BODYWEIGHT
+  KETTLEBELL
+  BAND
+}
+
+enum WeightUnit {
+  KILOGRAM
+  POUND
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+model Exercise {
+  // ==================== Properties ====================
+  id          String      @id @default(uuid()) @map("id")
+  name        String      @map("name")
+  muscleGroup MuscleGroup @map("muscle_group")
+  equipment   Equipment?  @map("equipment")
+
+  // ==================== Relations  ====================
+  sessionExercises WorkoutSessionExercise[]
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+
+  // ==================== Attributes ====================
+  @@map("exercises")
+}
+
+model WorkoutSession {
+  // ==================== Properties ====================
+  id         String    @id @default(uuid()) @map("id")
+  date       DateTime  @map("date") @db.Date
+  startedAt  DateTime? @map("started_at")
+  endedAt    DateTime? @map("ended_at")
+  notes      String?   @map("notes")
+  customerId String    @map("customer_id")
+
+  // ==================== Relations  ====================
+  customer  Customer                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  exercises WorkoutSessionExercise[]
+  createdAt DateTime                 @default(now()) @map("created_at")
+  updatedAt DateTime                 @updatedAt @map("updated_at")
+
+  // ==================== Attributes ====================
+  @@map("workout_sessions")
+}
+
+model WorkoutSessionExercise {
+  // ==================== Properties ====================
+  id         String @id @default(uuid()) @map("id")
+  order      Int    @map("order")
+  sessionId  String @map("session_id")
+  exerciseId String @map("exercise_id")
+
+  // ==================== Relations  ====================
+  session   WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise  Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  sets      WorkoutSet[]
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  // ==================== Attributes ====================
+  @@map("workout_session_exercises")
+}
+
+model WorkoutSet {
+  // ==================== Properties ====================
+  id                String     @id @default(uuid()) @map("id")
+  order             Int        @map("order")
+  reps              Int        @map("reps")
+  weight            Float      @map("weight")
+  weightUnit        WeightUnit @map("weight_unit")
+  sessionExerciseId String     @map("session_exercise_id")
+
+  // ==================== Relations  ====================
+  sessionExercise WorkoutSessionExercise @relation(fields: [sessionExerciseId], references: [id], onDelete: Cascade)
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  // ==================== Attributes ====================
+  @@map("workout_sets")
+}
