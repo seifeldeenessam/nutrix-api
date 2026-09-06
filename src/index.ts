@@ -10,7 +10,7 @@ import { withRequestLogging } from '@/middlewares/with-request-logging';
 
 dotenv.config({ quiet: true });
 
-const PORT = process.env['PORT'] || 3000;
+const PORT = Number(process.env['PORT']) || 3000;
 
 const app = express();
 
