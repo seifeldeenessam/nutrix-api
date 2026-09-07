@@ -13,7 +13,15 @@ export interface FdcFood {
 	fdcId: number;
 	description: string;
 	dataType?: string;
-	foodNutrients?: { nutrientNumber?: string; number?: string; value?: number; amount?: number }[];
+	// Flat shape from the live search API, plus the nested shape from the bulk-download JSON.
+	foodNutrients?: {
+		nutrientNumber?: string;
+		number?: string;
+		value?: number;
+		amount?: number;
+		nutrient?: { number?: string };
+	}[];
+	foodPortions?: { gramWeight?: number; amount?: number; modifier?: string; measureUnit?: { name?: string } }[];
 }
 
 interface FdcSearchResponse {
@@ -33,7 +41,7 @@ const NUTRIENT = {
 } as const;
 
 function readNutrient(food: FdcFood, code: string): number | undefined {
-	const match = food.foodNutrients?.find((n) => (n.nutrientNumber ?? n.number) === code);
+	const match = food.foodNutrients?.find((n) => (n.nutrientNumber ?? n.number ?? n.nutrient?.number) === code);
 	if (!match) return undefined;
 	const value = match.value ?? match.amount;
 	return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
@@ -62,8 +70,23 @@ export function fdcFoodToNormalized(food: FdcFood): NormalizedFood {
 			fats: readNutrient(food, NUTRIENT.fats) ?? 0
 		},
 		micros: Object.keys(micros).length ? micros : undefined,
-		servings: [{ label: '100 g', grams: 100 }]
+		servings: buildServings(food)
 	};
+}
+
+function buildServings(food: FdcFood): { label: string; grams: number }[] {
+	const servings: { label: string; grams: number }[] = [{ label: '100 g', grams: 100 }];
+	for (const portion of food.foodPortions ?? []) {
+		const grams = portion.gramWeight;
+		if (typeof grams !== 'number' || !Number.isFinite(grams) || grams <= 0) continue;
+		const unit = portion.measureUnit?.name && portion.measureUnit.name !== 'undetermined' ? portion.measureUnit.name : 'serving';
+		const amount = typeof portion.amount === 'number' && portion.amount > 0 ? portion.amount : 1;
+		const modifier = portion.modifier && portion.modifier !== unit ? ` ${portion.modifier}` : '';
+		const label = `${amount} ${unit}${modifier}`.trim();
+		if (!servings.some((s) => s.label === label)) servings.push({ label, grams });
+		if (servings.length >= 5) break;
+	}
+	return servings;
 }
 
 export async function searchUsda(query: string, limit: number): Promise<NormalizedFood[]> {

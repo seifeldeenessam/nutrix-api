@@ -1,6 +1,7 @@
 import { normalizeSearchKey } from '@/database/repositories/food';
 import { fdcFoodToNormalized, type FdcFood } from '@/lib/usda';
 import { PrismaPg } from '@prisma/adapter-pg';
+import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { PrismaClient } from '../../generated/client';
 
@@ -28,6 +29,7 @@ async function main() {
 
 	const seen = new Set<string>();
 	const rows = foods
+		.filter((f): f is FdcFood => f != null && typeof f === 'object' && typeof f.description === 'string')
 		.map(fdcFoodToNormalized)
 		.filter((f) => f.per100g.calories > 0 || f.per100g.protein > 0 || f.per100g.carbohydrates > 0 || f.per100g.fats > 0)
 		.map((f) => {
@@ -52,12 +54,20 @@ async function main() {
 			return true;
 		});
 
+	// `createMany({ skipDuplicates })` can't dedupe here: the (source, searchKey, createdByCustomerId)
+	// unique index never matches when createdByCustomerId IS NULL (Postgres treats NULLs as distinct).
+	// So filter against the searchKeys already stored for global USDA rows to stay idempotent on re-run.
+	const existing = await client.food.findMany({ where: { source: 'USDA', createdByCustomerId: null }, select: { searchKey: true } });
+	const existingKeys = new Set(existing.map((r) => r.searchKey));
+	const fresh = rows.filter((r) => !existingKeys.has(r.searchKey));
+	console.log(`${rows.length} unique rows, ${rows.length - fresh.length} already in DB, ${fresh.length} to insert`);
+
 	let inserted = 0;
-	for (let i = 0; i < rows.length; i += CHUNK) {
-		const batch = rows.slice(i, i + CHUNK);
-		const result = await client.food.createMany({ data: batch, skipDuplicates: true });
+	for (let i = 0; i < fresh.length; i += CHUNK) {
+		const batch = fresh.slice(i, i + CHUNK);
+		const result = await client.food.createMany({ data: batch });
 		inserted += result.count;
-		console.log(`  ${Math.min(i + CHUNK, rows.length)}/${rows.length} processed (${inserted} inserted)`);
+		console.log(`  ${Math.min(i + CHUNK, fresh.length)}/${fresh.length} processed (${inserted} inserted)`);
 	}
 	console.log(`Done. Inserted ${inserted} new foods.`);
 }
