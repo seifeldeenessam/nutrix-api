@@ -80,6 +80,7 @@ model Customer {
   nutrition       Nutrition?
   physique        Physique?
   workoutSessions WorkoutSession[]
+  foods           Food[]
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @updatedAt @map("updated_at")
 

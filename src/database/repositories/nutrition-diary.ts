@@ -25,7 +25,8 @@ export class NutritionDiaryMealDishIngredientRepository {
 			carbohydrates: requiredNumber,
 			fats: requiredNumber,
 			quantity: z.number().positive(),
-			unit: z.enum(NutritionDiaryMealDishIngredientRepository.unit)
+			unit: z.enum(NutritionDiaryMealDishIngredientRepository.unit),
+			foodId: z.uuid().optional()
 		});
 	}
 }

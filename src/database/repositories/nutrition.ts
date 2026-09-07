@@ -3,16 +3,7 @@ import z from 'zod';
 import { RestrictionKind } from '../generated/enums';
 
 export class NutritionRepository {
-	static restriction = [
-		'GLUTEN_FREE',
-		'LACTOSE_INTOLERANCE',
-		'NUT_ALLERGY',
-		'SHELLFISH_ALLERGY',
-		'EGG_ALLERGY',
-		'SOY_ALLERGY',
-		'DIABETIC',
-		'KIDNEY_DISEASE'
-	] satisfies RestrictionKind[];
+	static restriction = ['GLUTEN_FREE', 'LACTOSE_INTOLERANCE', 'NUT_ALLERGY', 'SHELLFISH_ALLERGY', 'EGG_ALLERGY', 'SOY_ALLERGY', 'DIABETIC', 'KIDNEY_DISEASE'] satisfies RestrictionKind[];
 
 	static get() {
 		return z.object({

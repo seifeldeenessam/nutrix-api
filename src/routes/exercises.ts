@@ -1,7 +1,7 @@
-import { ExerciseService } from '@/services/exercises';
 import { client } from '@/database';
-import type { Router } from 'express';
 import type { MuscleGroup } from '@/database/generated/enums';
+import { ExerciseService } from '@/services/exercises';
+import type { Router } from 'express';
 
 const ENDPOINT = '/exercises';
 

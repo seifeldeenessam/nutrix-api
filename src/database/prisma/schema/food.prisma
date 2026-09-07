@@ -1,0 +1,60 @@
+// ============================================
+// ENUMS
+// ============================================
+
+enum FoodSource {
+  USDA
+  CUSTOM
+  LLM
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+model Food {
+  // ==================== Properties ====================
+  id            String     @id @default(uuid()) @map("id")
+  name          String     @map("name")
+  searchKey     String     @map("search_key")
+  source        FoodSource @map("source")
+
+  calories      Float @map("calories")
+  protein       Float @map("protein")
+  carbohydrates Float @map("carbohydrates")
+  fats          Float @map("fats")
+  micros        Json? @map("micros")
+
+  verified            Boolean @default(false) @map("verified")
+  confidence          Float?  @map("confidence")
+  externalId          String? @map("external_id")
+  assumptions         String? @map("assumptions")
+  createdByCustomerId String? @map("created_by_customer_id")
+
+  // ==================== Relations  ====================
+  createdBy   Customer?                          @relation(fields: [createdByCustomerId], references: [id], onDelete: Cascade)
+  servings    FoodServing[]
+  ingredients NutritionDiaryMealDishIngredient[]
+  createdAt   DateTime                           @default(now()) @map("created_at")
+  updatedAt   DateTime                           @updatedAt @map("updated_at")
+
+  // ==================== Attributes ====================
+  @@unique([source, searchKey, createdByCustomerId])
+  @@index([searchKey])
+  @@map("foods")
+}
+
+model FoodServing {
+  // ==================== Properties ====================
+  id     String @id @default(uuid()) @map("id")
+  label  String @map("label")
+  grams  Float  @map("grams")
+  foodId String @map("food_id")
+
+  // ==================== Relations  ====================
+  food      Food     @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // ==================== Attributes ====================
+  @@map("food_servings")
+}

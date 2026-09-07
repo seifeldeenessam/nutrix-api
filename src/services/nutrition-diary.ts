@@ -1,4 +1,4 @@
-import { client as defaultClient, Client, Prisma } from '@/database';
+import { Client, client as defaultClient, Prisma } from '@/database';
 import {
 	NutritionDiaryMealCreatePayload,
 	NutritionDiaryMealDishCreatePayload,

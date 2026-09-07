@@ -1,7 +1,6 @@
-import { generateToken } from '@/lib/utils';
 import { Client, Prisma } from '@/database';
 import { VerificationCreatePayload, VerificationRepository } from '@/database/repositories/verification';
-import { validateSchema } from '@/lib/utils';
+import { generateToken, validateSchema } from '@/lib/utils';
 
 export class VerificationService {
 	constructor(private readonly client: Client) {}

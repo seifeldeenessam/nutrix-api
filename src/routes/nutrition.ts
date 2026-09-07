@@ -1,5 +1,5 @@
-import { NutritionService } from '@/services/nutrition';
 import { client } from '@/database';
+import { NutritionService } from '@/services/nutrition';
 import type { Router } from 'express';
 
 const ENDPOINT = '/nutrition';
@@ -27,14 +27,6 @@ export default (router: Router) => {
 		const customerId = res.locals['entities'].customer;
 		try {
 			return res.status(200).json(await new NutritionService(client).recalculateGoal(customerId));
-		} catch (error) {
-			return next(error);
-		}
-	});
-
-	router.post(`${ENDPOINT}/food-search`, async (req, res, next) => {
-		try {
-			return res.status(200).json(await new NutritionService(client).searchFood(req.body.query));
 		} catch (error) {
 			return next(error);
 		}

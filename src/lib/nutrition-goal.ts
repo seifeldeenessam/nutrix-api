@@ -41,10 +41,7 @@ function getAgeInYears(birthdate: Date): number {
 export function calculateNutritionGoal(input: NutritionGoalInput): NutritionGoalValues {
 	const age = getAgeInYears(input.birthdate);
 
-	const bmr =
-		input.gender === 'MALE'
-			? 10 * input.weight + 6.25 * input.height - 5 * age + 5
-			: 10 * input.weight + 6.25 * input.height - 5 * age - 161;
+	const bmr = input.gender === 'MALE' ? 10 * input.weight + 6.25 * input.height - 5 * age + 5 : 10 * input.weight + 6.25 * input.height - 5 * age - 161;
 
 	const tdee = bmr * ACTIVITY_MULTIPLIERS[input.activityLevel];
 	const targetCalories = Math.round(tdee * (1 + GOAL_ADJUSTMENTS[input.goalKind]));

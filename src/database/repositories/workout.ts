@@ -3,17 +3,7 @@ import z from 'zod';
 import { Equipment, MuscleGroup, WeightUnit } from '../generated/enums';
 
 export class ExerciseRepository {
-	static muscleGroup = [
-		'CHEST',
-		'BACK',
-		'SHOULDERS',
-		'BICEPS',
-		'TRICEPS',
-		'LEGS',
-		'GLUTES',
-		'CORE',
-		'FULL_BODY'
-	] satisfies MuscleGroup[];
+	static muscleGroup = ['CHEST', 'BACK', 'SHOULDERS', 'BICEPS', 'TRICEPS', 'LEGS', 'GLUTES', 'CORE', 'FULL_BODY'] satisfies MuscleGroup[];
 
 	static equipment = ['BARBELL', 'DUMBBELL', 'MACHINE', 'CABLE', 'BODYWEIGHT', 'KETTLEBELL', 'BAND'] satisfies Equipment[];
 }

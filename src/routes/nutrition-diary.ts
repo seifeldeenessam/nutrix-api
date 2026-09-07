@@ -1,5 +1,5 @@
-import { NutritionDiaryService } from '@/services/nutrition-diary';
 import { client } from '@/database';
+import { NutritionDiaryService } from '@/services/nutrition-diary';
 import type { Router } from 'express';
 
 const ENDPOINT = '/nutrition/diary';
@@ -64,9 +64,7 @@ export default (router: Router) => {
 	router.post(`${ENDPOINT}/dishes/:dishId/ingredients`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {
-			return res
-				.status(200)
-				.json(await new NutritionDiaryService(client).addIngredient(customerId, req.params['dishId'] as string, req.body));
+			return res.status(200).json(await new NutritionDiaryService(client).addIngredient(customerId, req.params['dishId'] as string, req.body));
 		} catch (error) {
 			return next(error);
 		}
@@ -75,9 +73,7 @@ export default (router: Router) => {
 	router.delete(`${ENDPOINT}/ingredients/:ingredientId`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {
-			return res
-				.status(200)
-				.json(await new NutritionDiaryService(client).removeIngredient(customerId, req.params['ingredientId'] as string));
+			return res.status(200).json(await new NutritionDiaryService(client).removeIngredient(customerId, req.params['ingredientId'] as string));
 		} catch (error) {
 			return next(error);
 		}
@@ -86,9 +82,7 @@ export default (router: Router) => {
 	router.post(`${ENDPOINT}/:diaryId/supplements`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {
-			return res
-				.status(200)
-				.json(await new NutritionDiaryService(client).addSupplement(customerId, req.params['diaryId'] as string, req.body));
+			return res.status(200).json(await new NutritionDiaryService(client).addSupplement(customerId, req.params['diaryId'] as string, req.body));
 		} catch (error) {
 			return next(error);
 		}
@@ -97,9 +91,7 @@ export default (router: Router) => {
 	router.delete(`${ENDPOINT}/supplements/:supplementId`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {
-			return res
-				.status(200)
-				.json(await new NutritionDiaryService(client).removeSupplement(customerId, req.params['supplementId'] as string));
+			return res.status(200).json(await new NutritionDiaryService(client).removeSupplement(customerId, req.params['supplementId'] as string));
 		} catch (error) {
 			return next(error);
 		}

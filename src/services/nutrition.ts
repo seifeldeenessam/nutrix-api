@@ -1,16 +1,10 @@
-import { client as defaultClient, Client, Prisma } from '@/database';
+import { Client, client as defaultClient, Prisma } from '@/database';
 import { NutritionGoalRepository, NutritionGoalUpdatePayload } from '@/database/repositories/nutrition';
-import { searchFood } from '@/lib/edamam';
 import { calculateNutritionGoal } from '@/lib/nutrition-goal';
 import { validateSchema } from '@/lib/utils';
 
 export class NutritionService {
 	constructor(private readonly client: Client = defaultClient) {}
-
-	async searchFood(query: string) {
-		if (!query || !query.trim()) throw new Error('Query cannot be empty');
-		return await searchFood(query.trim());
-	}
 
 	async findGoal(customerId: string) {
 		const nutrition = await this.client.nutrition.findUnique({ where: { customerId }, include: { goal: true } });

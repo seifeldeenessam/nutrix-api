@@ -1,5 +1,5 @@
-import { CustomerService } from '@/services/customers';
 import { client } from '@/database';
+import { CustomerService } from '@/services/customers';
 import type { Router } from 'express';
 
 const ENDPOINT = '/register';

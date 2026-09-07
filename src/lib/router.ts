@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import auth from '@/routes/auth';
 import exercises from '@/routes/exercises';
+import food from '@/routes/food';
 import nutrition from '@/routes/nutrition';
 import nutritionDiary from '@/routes/nutrition-diary';
 import register from '@/routes/register';
@@ -16,6 +17,7 @@ export default (): Router => {
 	users(router);
 	nutrition(router);
 	nutritionDiary(router);
+	food(router);
 	exercises(router);
 	workout(router);
 

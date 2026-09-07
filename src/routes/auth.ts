@@ -1,5 +1,5 @@
-import { AuthService } from '@/services/auth';
 import { client } from '@/database';
+import { AuthService } from '@/services/auth';
 import type { Router } from 'express';
 
 const ENDPOINT = '/auth';

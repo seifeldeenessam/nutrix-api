@@ -21,6 +21,9 @@ declare global {
 			TWILIO_ACCOUNT_SID?: string;
 			TWILIO_CONTENT_SID?: string;
 			TWILIO_AUTH_TOKEN?: string;
+			MISTRAL_API_KEY?: string;
+			MISTRAL_MODEL?: string;
+			USDA_FDC_API_KEY?: string;
 		}
 	}
 }

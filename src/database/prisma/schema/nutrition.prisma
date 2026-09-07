@@ -132,9 +132,11 @@ model NutritionDiaryMealDishIngredient {
   quantity      Float          @map("quantity")
   unit          IngredientUnit @map("unit")
   dishId        String         @map("dish_id")
+  foodId        String?        @map("food_id")
 
   // ==================== Relations  ====================
   dish      NutritionDiaryMealDish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  food      Food?                  @relation(fields: [foodId], references: [id], onDelete: SetNull)
   createdAt DateTime               @default(now()) @map("created_at")
   updatedAt DateTime               @updatedAt @map("updated_at")
 

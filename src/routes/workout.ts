@@ -1,5 +1,5 @@
-import { WorkoutService } from '@/services/workout';
 import { client } from '@/database';
+import { WorkoutService } from '@/services/workout';
 import type { Router } from 'express';
 
 const ENDPOINT = '/workout/sessions';
@@ -36,9 +36,7 @@ export default (router: Router) => {
 	router.patch(`${ENDPOINT}/:id`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {
-			return res
-				.status(200)
-				.json(await new WorkoutService(client).updateSession(customerId, req.params['id'] as string, req.body));
+			return res.status(200).json(await new WorkoutService(client).updateSession(customerId, req.params['id'] as string, req.body));
 		} catch (error) {
 			return next(error);
 		}
@@ -102,9 +100,7 @@ export default (router: Router) => {
 		const customerId = res.locals['entities'].customer;
 		const range = (req.query['range'] as '30d' | '90d' | 'all') || '30d';
 		try {
-			return res
-				.status(200)
-				.json(await new WorkoutService(client).getProgress(customerId, req.params['exerciseId'] as string, range));
+			return res.status(200).json(await new WorkoutService(client).getProgress(customerId, req.params['exerciseId'] as string, range));
 		} catch (error) {
 			return next(error);
 		}

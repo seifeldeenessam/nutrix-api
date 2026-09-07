@@ -1,8 +1,7 @@
-import { generateToken, verifyToken } from '@/lib/utils';
 import { Client } from '@/database';
 import { AuthRepository, AuthTokenPayload, InitiatePayload, RefreshPayload, Session, VerifyPayload } from '@/database/repositories/auth';
 import { User } from '@/database/repositories/user';
-import { validateSchema } from '@/lib/utils';
+import { generateToken, validateSchema, verifyToken } from '@/lib/utils';
 import { UserService } from './users';
 import { VerificationService } from './verifications';
 

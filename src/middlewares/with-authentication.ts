@@ -1,7 +1,7 @@
-import { verifyToken } from '@/lib/utils';
-import { UserService } from '@/services/users';
 import { client } from '@/database';
 import { AuthTokenPayload } from '@/database/repositories/auth';
+import { verifyToken } from '@/lib/utils';
+import { UserService } from '@/services/users';
 import { NextFunction, Request, Response } from 'express';
 
 const publicRequests: { method: string; path: RegExp }[] = [
