@@ -81,6 +81,7 @@ model Customer {
   physique        Physique?
   workoutSessions WorkoutSession[]
   foods           Food[]
+  savedDishes     NutritionDiaryMealDish[]
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @updatedAt @map("updated_at")
 

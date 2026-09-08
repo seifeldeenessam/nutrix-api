@@ -34,6 +34,15 @@ export default (router: Router) => {
 		}
 	});
 
+	router.post(`${ENDPOINT}/:diaryId/log-dish`, async (req, res, next) => {
+		const customerId = res.locals['entities'].customer;
+		try {
+			return res.status(200).json(await new NutritionDiaryService(client).logDish(customerId, req.params['diaryId'] as string, req.body));
+		} catch (error) {
+			return next(error);
+		}
+	});
+
 	router.delete(`${ENDPOINT}/meals/:mealId`, async (req, res, next) => {
 		const customerId = res.locals['entities'].customer;
 		try {

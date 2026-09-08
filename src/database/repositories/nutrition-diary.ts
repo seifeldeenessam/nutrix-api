@@ -15,7 +15,7 @@ export class NutritionDiaryMealDishRepository {
 }
 
 export class NutritionDiaryMealDishIngredientRepository {
-	static unit = ['GRAM', 'MILLILITER', 'OUNCE', 'TABLESPOON', 'TEASPOON', 'CUP', 'PIECE', 'PACK'] satisfies IngredientUnit[];
+	static unit = ['GRAM', 'MILLILITER', 'LITER', 'OUNCE', 'TABLESPOON', 'TEASPOON', 'CUP', 'PIECE', 'PACK'] satisfies IngredientUnit[];
 
 	static create() {
 		return z.object({

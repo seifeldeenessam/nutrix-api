@@ -11,6 +11,7 @@ import {
 	NutritionDiaryWaterCreatePayload,
 	NutritionDiaryWaterRepository
 } from '@/database/repositories/nutrition-diary';
+import { DishIngredientPayload, LogDishPayload, NutritionDishRepository } from '@/database/repositories/nutrition-dish';
 import { validateSchema } from '@/lib/utils';
 
 export class NutritionDiaryService {
@@ -68,6 +69,63 @@ export class NutritionDiaryService {
 	async removeIngredient(customerId: string, ingredientId: string) {
 		await this.assertIngredientOwnership(customerId, ingredientId);
 		return await this.client.nutritionDiaryMealDishIngredient.delete({ where: { id: ingredientId } });
+	}
+
+	async logDish(customerId: string, diaryId: string, payload: unknown) {
+		validateSchema(NutritionDishRepository.logDish(), payload);
+		const data = payload as LogDishPayload;
+		await this.assertDiaryOwnership(customerId, diaryId);
+
+		let dishName: string;
+		let ingredients: DishIngredientPayload[];
+
+		if (data.templateId) {
+			const template = await this.client.nutritionDiaryMealDish.findFirst({
+				where: { id: data.templateId, customerId },
+				include: { ingredients: true }
+			});
+			if (!template) throw new Error('Dish not found');
+			dishName = template.name;
+			ingredients = template.ingredients.map((i) => ({
+				name: i.name,
+				calories: i.calories,
+				protein: i.protein,
+				carbohydrates: i.carbohydrates,
+				fats: i.fats,
+				quantity: i.quantity,
+				unit: i.unit,
+				foodId: i.foodId ?? undefined
+			}));
+		} else {
+			dishName = (data.dishName as string).trim();
+			ingredients = data.ingredients as DishIngredientPayload[];
+		}
+
+		const multiplier = data.multiplier ?? 1;
+
+		return this.client.$transaction(async (tx) => {
+			const meal =
+				(await tx.nutritionDiaryMeal.findFirst({ where: { diaryId, name: data.mealName } })) ??
+				(await tx.nutritionDiaryMeal.create({ data: { diaryId, name: data.mealName } }));
+
+			const dish = await tx.nutritionDiaryMealDish.create({ data: { mealId: meal.id, name: dishName } });
+
+			await tx.nutritionDiaryMealDishIngredient.createMany({
+				data: ingredients.map((i) => ({
+					dishId: dish.id,
+					name: i.name.trim(),
+					unit: i.unit,
+					foodId: i.foodId ?? null,
+					quantity: i.quantity * multiplier,
+					calories: Math.round(i.calories * multiplier),
+					protein: Math.round(i.protein * multiplier),
+					carbohydrates: Math.round(i.carbohydrates * multiplier),
+					fats: Math.round(i.fats * multiplier)
+				}))
+			});
+
+			return tx.nutritionDiaryMealDish.findUniqueOrThrow({ where: { id: dish.id }, include: { ingredients: true } });
+		});
 	}
 
 	async addSupplement(customerId: string, diaryId: string, payload: NutritionDiarySupplementCreatePayload) {
