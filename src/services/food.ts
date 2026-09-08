@@ -1,15 +1,13 @@
 import { Client, client as defaultClient, Prisma } from '@/database';
 import { FoodSource } from '@/database/generated/enums';
 import { CustomFoodPayload, FoodRepository, FoodResult, normalizeSearchKey } from '@/database/repositories/food';
-import { generateFoodNutrition } from '@/lib/nutrition-ai';
-import { NormalizedFood, searchUsda } from '@/lib/usda';
+import { generateFoodNutrition, NormalizedFood } from '@/lib/nutrition-ai';
 import { validateSchema } from '@/lib/utils';
 
 const LOCAL_RESULT_THRESHOLD = 5;
-const USDA_TOP_UP_LIMIT = 10;
 const SEARCH_LIMIT = 20;
 const GENERATE_LIMIT_PER_HOUR = 10;
-const SOURCE_PRIORITY: Record<FoodSource, number> = { USDA: 0, CUSTOM: 1, LLM: 2 };
+const SOURCE_PRIORITY: Record<FoodSource, number> = { CUSTOM: 0, LLM: 1 };
 
 // Per-customer sliding-window limiter for the LLM generate endpoint. Module scope
 // because services are constructed per request. Not persisted — resets on restart.
@@ -35,17 +33,13 @@ export class FoodService {
 		validateSchema(FoodRepository.search(), { query });
 		const key = normalizeSearchKey(query);
 
-		let rows = await this.client.food.findMany({
+		const rows = await this.client.food.findMany({
 			where: {
 				AND: [this.visibilityWhere(customerId), { searchKey: { contains: key, mode: 'insensitive' } }]
 			},
 			include: { servings: true },
 			take: SEARCH_LIMIT
 		});
-
-		if (rows.length < LOCAL_RESULT_THRESHOLD) {
-			rows = rows.concat(await this.topUpFromUsda(query, rows));
-		}
 
 		const results = rows.map((r) => this.toFoodResult(r)).sort(this.byRelevance);
 		return { results, canGenerate: results.length < LOCAL_RESULT_THRESHOLD };
@@ -142,27 +136,8 @@ export class FoodService {
 
 	private visibilityWhere(customerId: string): Prisma.FoodWhereInput {
 		return {
-			OR: [{ source: { in: [FoodSource.USDA, FoodSource.LLM] } }, { verified: true }, { source: FoodSource.CUSTOM, createdByCustomerId: customerId }]
+			OR: [{ source: FoodSource.LLM }, { verified: true }, { source: FoodSource.CUSTOM, createdByCustomerId: customerId }]
 		};
-	}
-
-	private async topUpFromUsda(query: string, existing: FoodRow[]): Promise<FoodRow[]> {
-		let normalized: NormalizedFood[];
-		try {
-			normalized = await searchUsda(query, USDA_TOP_UP_LIMIT);
-		} catch (error) {
-			console.error('USDA top-up failed', (error as Error).message);
-			return [];
-		}
-		const seen = new Set(existing.map((r) => r.searchKey));
-		const added: FoodRow[] = [];
-		for (const food of normalized) {
-			const key = normalizeSearchKey(food.name);
-			if (seen.has(key)) continue;
-			seen.add(key);
-			added.push(await this.upsertNormalized(food, FoodSource.USDA, null));
-		}
-		return added;
 	}
 
 	private async upsertNormalized(food: NormalizedFood, source: FoodSource, createdByCustomerId: string | null): Promise<FoodRow> {
@@ -177,7 +152,7 @@ export class FoodService {
 			confidence: food.confidence ?? null,
 			assumptions: food.assumptions ?? null,
 			externalId: food.externalId ?? null,
-			verified: source === FoodSource.USDA
+			verified: false
 		};
 
 		// Postgres does not treat NULLs as equal, so the (source, searchKey, createdByCustomerId)

@@ -1,6 +1,16 @@
 import { mistral, MISTRAL_MODEL } from '@/lib/mistral';
-import type { NormalizedFood } from '@/lib/usda';
 import { z } from 'zod';
+
+export interface NormalizedFood {
+	name: string;
+	source: 'LLM';
+	externalId?: string;
+	per100g: { calories: number; protein: number; carbohydrates: number; fats: number };
+	micros?: Record<string, number>;
+	servings?: { label: string; grams: number }[];
+	confidence?: number;
+	assumptions?: string;
+}
 
 export class FoodGenerationError extends Error {
 	status = 422;

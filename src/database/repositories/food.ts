@@ -36,7 +36,7 @@ export type VerifyFoodPayload = z.infer<ReturnType<typeof FoodRepository.verify>
 export interface FoodResult {
 	id: string;
 	name: string;
-	source: 'USDA' | 'CUSTOM' | 'LLM';
+	source: 'CUSTOM' | 'LLM';
 	verified: boolean;
 	confidence: number | null;
 	assumptions: string | null;

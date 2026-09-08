@@ -8,12 +8,12 @@ import { PrismaClient } from '../../generated/client';
 const adapter = new PrismaPg({ connectionString: process.env['DATABASE_URL']! });
 const client = new PrismaClient({ adapter });
 
-const DEFAULT_PATH = join(process.cwd(), '../data/food-storage-data.json');
+const DEFAULT_PATH = join(process.cwd(), '../../data/food-storage-data.json');
 
 type Serving = { label: string; grams: number };
 type FoodRow = {
 	name: string;
-	source: 'USDA' | 'CUSTOM' | 'LLM';
+	source: 'CUSTOM' | 'LLM';
 	calories: number;
 	protein: number;
 	carbohydrates: number;
