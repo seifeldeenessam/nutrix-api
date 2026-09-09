@@ -47,7 +47,7 @@ export class AuthService {
 
 		if (!user) {
 			const username = this.generateUsername();
-			const newUser = await new UserService(this.client).create({ name: payload.name || 'Nutrix User', email: payload.email, username });
+			const newUser = await new UserService(this.client).create({ name: 'Nutrix User', email: payload.email, username });
 			const session = this.createSession({ id: newUser.id, role: newUser.role });
 
 			return { ...session, user: newUser };

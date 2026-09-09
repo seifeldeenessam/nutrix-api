@@ -26,6 +26,10 @@ export class CustomerRepository {
 
 	static create() {
 		return z.object({
+			user: z.object({
+				id: z.uuid(),
+				name: z.string()
+			}),
 			customer: z.object({
 				height: z.float32(),
 				weight: z.float32(),
@@ -34,8 +38,7 @@ export class CustomerRepository {
 				gender: z.enum(CustomerRepository.gender),
 				activityLevel: z.enum(CustomerRepository.activityLevel),
 				latitude: z.float32().nullish(),
-				longitude: z.float32().nullish(),
-				userId: z.uuid()
+				longitude: z.float32().nullish()
 			}),
 			physique: z.object({
 				kind: z.enum(PhysiqueGoalRepository.kind),

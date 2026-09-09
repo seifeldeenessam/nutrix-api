@@ -1,4 +1,3 @@
-import { NameSchema } from '@/lib/schemas';
 import z from 'zod';
 import { UserRepository } from './user';
 
@@ -13,7 +12,6 @@ export class AuthRepository {
 		return z.object({
 			verificationId: z.uuid(),
 			email: z.email(),
-			name: NameSchema.optional(),
 			verificationCode: z.string().length(6)
 		});
 	}

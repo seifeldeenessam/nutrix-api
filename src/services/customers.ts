@@ -20,10 +20,10 @@ export class CustomerService {
 	async create(payload: CustomerCreatePayload) {
 		validateSchema(CustomerRepository.create(), payload);
 
-		const user = await new UserService(this.client).find({ id: payload.customer.userId });
+		const user = await new UserService(this.client).find({ id: payload.user.id });
 		if (!user) throw new Error('User not found');
 
-		const customer = await this.find({ userId: payload.customer.userId });
+		const customer = await this.find({ userId: payload.user.id });
 		if (customer) throw new Error('User is already registered as a customer');
 
 		const goal = calculateNutritionGoal({
@@ -36,8 +36,9 @@ export class CustomerService {
 		});
 
 		return await (this.client as PrismaClient).$transaction(async (tx) => {
-			const customer = await tx.customer.create({ data: payload.customer });
+			const customer = await tx.customer.create({ data: { ...payload.customer, userId: payload.user.id } });
 
+			await tx.user.update({ where: { id: payload.user.id }, data: { name: payload.user.name } });
 			await tx.nutrition.create({ data: { customer: { connect: { id: customer.id } }, goal: { create: goal } } });
 			await tx.physique.create({ data: { customer: { connect: { id: customer.id } }, goal: { create: payload.physique } } });
 
